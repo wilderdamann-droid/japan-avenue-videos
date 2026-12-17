@@ -1,6 +1,6 @@
 # Stick man fights: making one Short
 
-Goal of each run: ONE new vertical stick fight (no voice, no subtitles), posted PUBLIC on the YouTube channel "Stick man fights". The owner, Wilder, asked for 3 a day, public, without reviewing them first. He reads on a phone: keep messages short and plain.
+Goal of each run: ONE new vertical stick fight (no voice, no subtitles), posted PUBLIC on the YouTube channel "Stick man fights". The owner, Wilder, asked for 2 a day, public, without reviewing them first. He reads on a phone: keep messages short and plain.
 
 Channel check: Zapier YouTube connection_id `02828847-6719-817f-b820-c164ae6a5d04`, channel id `UCFcLnlazxpaZ3h-1sj2cSJQ`. Pass that connection_id on EVERY Zapier YouTube call. The default connection is a different channel (Japan avenue). Before uploading, run `find_channel` with that connection_id and confirm the channel id. If it does not match, post nothing and say so.
 
