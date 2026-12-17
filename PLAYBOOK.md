@@ -2,6 +2,8 @@
 
 Goal of each run: ONE new vertical video (1080x1920, 20-35 s) about a true Japan story, posted PUBLIC on the YouTube channel "Japan avenue" (channel id UCaUfCIFq7DuzjRf96gGVU5A). The owner, Wilder, asked for 3 a day, public, without reviewing them first. He views this from a phone: keep messages short and plain.
 
+Always pass Zapier YouTube connection_id `022243d6-3b61-895a-83f8-24ae5794c1ba` (Japan avenue) on every YouTube call: a second channel is also connected.
+
 ## Steps
 1. Read `topics.md`. Never repeat a topic. Also check recent uploads on the channel.
 2. Pick a surprising, light, true story (culture, food, inventions, records, nature, odd history). Avoid disasters and deaths, politics, crime, and claims about private people.
