@@ -1,3 +1,4 @@
 # Topics already posted
 - 2026-12-16 | Tsukuba Express apologized for leaving 20 s early | p77d4ye_nxc
 - 2026-12-16 | Earlier long video: 10 moments in Japan's history | zkK9BOTkoEs
+- 2026-12-16 | Susami's working mailbox 10 m under the sea | dKG4s5mZRXI | sources: https://www.japantimes.co.jp/news/2013/07/26/national/towns-undersea-mailbox-lures-divers/ https://news.usps.com/2026/10/20/this-post-office-has-an-underwater-mailbox/ https://www.guinnessworldrecords.com/world-records/75725-deepest-postbox-underwater
