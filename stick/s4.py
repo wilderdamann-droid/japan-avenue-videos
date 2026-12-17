@@ -162,8 +162,8 @@ def figure(c,cam,tr,t,col,g=1.0,alpha=1.0):
     segs=[('hip','chest'),('chest','neck'),('neck','head')]
     for s_ in 'lr': segs+=[('chest',s_+'e'),(s_+'e',s_+'h'),('hip',s_+'k'),(s_+'k',s_+'f')]
     for x,y in segs:
-        if q[x] and q[y]: c.drawLine(q[x][0],q[x][1],q[y][0],q[y][1],P(C(*col,255*alpha),stroke=min(400,max(2,cam.F*.125*g/q[x][2]))))
-    if q['head']: c.drawCircle(q['head'][0],q['head'][1],min(500,cam.F*.215*g/q['head'][2]),P(C(*col,255*alpha)))
+        if q[x] and q[y]: c.drawLine(q[x][0],q[x][1],q[y][0],q[y][1],P(C(*col,255*alpha),stroke=min(400,max(2,cam.F*n.LW*g/q[x][2]))))
+    if q['head']: c.drawCircle(q['head'][0],q['head'][1],min(500,cam.F*n.HR*g/q['head'][2]),P(C(*col,255*alpha)))
 def rain(c,cam,t):
     if not 15.25<=t<17.4: return
     for i in range(46):

@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Random vertical stick fight. usage: gen.py SEED [preview]   -> fight_SEED.mp4 + check.png + info.json"""
 import math,random,sys,json,subprocess,wave,os,numpy as np,skia
@@ -8,9 +9,11 @@ from s import V,C,P,norm,clamp,ease,snap,acc,lerp,Cam
 W,H,FPS=1080,1920,30; PI=math.pi; Y=V(0,1,0)
 m.Cam.sc=lambda s,q:(W/2+s.F*q[0]/q[2], H/2-s.F*q[1]/q[2])
 PALETTES=[("white","red",(250,250,250),(255,26,8)),("white","green",(250,250,250),(35,215,90)),("yellow","purple",(255,205,20),(165,60,255)),
-          ("cyan","orange",(40,210,255),(255,110,0)),("white","pink",(250,250,250),(255,40,150)),("orange","blue",(255,140,0),(40,90,255))]
+          ("cyan","orange",(40,210,255),(255,110,0)),("white","pink",(250,250,250),(255,40,150)),("orange","blue",(255,140,0),(40,90,255)),
+          ("lime","magenta",(170,255,40),(255,40,220)),("gold","teal",(255,215,60),(20,200,170)),("red","blue",(255,50,50),(60,130,255)),("pink","lime",(255,120,200),(150,255,50)),("teal","gold",(20,215,185),(255,200,40)),("violet","orange",(170,100,255),(255,130,20))]
+NEWPAL=PALETTES[6:]
 SEED=int(sys.argv[1]); RNG=random.Random(SEED)
-AN,BN,WC,RC=RNG.choice(PALETTES)
+AN,BN,WC,RC=RNG.choice(PALETTES[6:] if os.environ.get("NEWCOL") else PALETTES)
 def shade(c,f): return tuple(int(x*f) if f<=1 else int(x+(255-x)*(f-1)) for x in c)
 def orb(c,cam,p,r,col,t):
     q=cam.pr(p)
@@ -279,7 +282,7 @@ def intro():
     return dict(name="intro",dur=.9,fx=lambda *x:None,A=[a(.6,-3.5,0,'sheath'),a(.9,-3.5,0,'ready')],B=[b(.45,3.5,0,'stand'),b(.7,3.5,0,'power')],blade=[],sheath=[(0,.7)],hits=[],cracks=[],slashes=[],fast=[],
       shots=[(0,.45,push((0,1.2,13),(0,1.2,11),(0,1.2,0),1100)),(.45,.9,lambda u,t:(V(2.2,1.6,2.4),V(3.5,1.3,0),lerp(1000,1300,snap(u)),-.1))])
 # ---------------- build timeline
-chosen=RNG.sample(MODS,5); fin=RNG.choice([finish_cut,finish_blast])
+chosen=RNG.sample([q for q in MODS if not(os.environ.get('NEWLOOK') and q is mod_swordrain)],5); fin=finish_blast if os.environ.get('NEWLOOK') else RNG.choice([finish_cut,finish_blast])
 scenes=[intro()]+[f_() for f_ in chosen]+[fin()]
 A=[a(0,-3.5,0,'sheath')]; Bk=[b(0,3.5,0,'stand')]; HITS=[]; CRACK=[]; BL=[(0,-2.6)]; SH=[]; t0=0
 for i,sc in enumerate(scenes):
@@ -309,6 +312,10 @@ for i in range(46):
     an=rr.uniform(0,6.283); d=rr.uniform(12,34); h=rr.uniform(.6,3) if d<20 else rr.uniform(2,8)
     m.ROCKS.append((V(math.cos(an)*d,0,math.sin(an)*d),rr.uniform(.4,1.3),h,[rr.uniform(.7,1.2) for _ in range(6)],rr.uniform(0,6)))
 TINT=rr.choice([(78,78,81),(70,76,90),(88,74,72),(72,84,76),(82,72,90)])
+if os.environ.get("NEWLOOK"):
+    TH=[((255,150,70),(255,196,120),(120,80,60),(1.6,1.0,.7)),((60,120,200),(190,225,255),(205,225,245),(1.3,1.4,1.6)),((40,18,70),(230,70,150),(40,20,50),(1.7,.6,1.2)),((22,60,50),(120,200,150),(40,70,55),(.7,1.4,.9)),((90,20,18),(255,120,40),(60,25,20),(1.8,.8,.5))]
+    th=rr.choice(TH); TINT=th[0]; n.GC=th[2]; n.RK=th[3]; n.LW=.17; n.HR=.27
+    k.katana=lambda *x:None
 def tele(tr):
     return [(y[0],V(*x[1:4]),V(*y[1:4])) for x,y in zip(tr,tr[1:]) if y[0]-x[0]<.02 and np.linalg.norm(V(*x[1:4])-V(*y[1:4]))>.6]
 TPA,TPB=tele(A),tele(Bk)

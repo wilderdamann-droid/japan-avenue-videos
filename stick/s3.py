@@ -48,7 +48,8 @@ def rock(c,cam,rk,dark):
     top=[pos+V(math.cos(ph+i*1.047)*r*js[i]*.45,h*js[(i+2)%6],math.sin(ph+i*1.047)*r*js[i]*.45) for i in range(6)]
     for f in [[pts[i],pts[(i+1)%6],top[(i+1)%6],top[i]] for i in range(6)]+[top]:
         p=m.clip_poly(cam,f)
-        if p: c.drawPath(p,P(C(g,g,g+2)))
+        if p: c.drawPath(p,P(C(g*RK[0],g*RK[1],g*RK[2])))
+GC=(52,52,54); LW=.125; HR=.215; RK=(1,1,1.04)
 m.draw_rock=rock
 def tele(tr):
     out=[]
@@ -80,8 +81,8 @@ def plain(c,cam,tr,t,col,alpha=1.0,scale=1.0):
     for s_ in 'lr': segs+=[('chest',s_+'e'),(s_+'e',s_+'h'),('hip',s_+'k'),(s_+'k',s_+'f')]
     segs.sort(key=lambda g:-(q[g[0]][2]+q[g[1]][2]))
     pc=C(*col,255*alpha)
-    for a,b in segs: c.drawLine(q[a][0],q[a][1],q[b][0],q[b][1],P(pc,stroke=wd(a,.125)))
-    c.drawCircle(q['head'][0],q['head'][1],wd('head',.215),P(pc))
+    for a,b in segs: c.drawLine(q[a][0],q[a][1],q[b][0],q[b][1],P(pc,stroke=wd(a,LW)))
+    c.drawCircle(q['head'][0],q['head'][1],wd('head',HR),P(pc))
 def who(c,cam,tr,t,col):
     sp=speed_of(tr,t)
     if sp>.3:
@@ -143,9 +144,9 @@ def ground(c,cam,t,dark):
     def disc(r,y=0,cen=V(0,0,0),n=40): return m.clip_poly(cam,[cen+V(math.cos(a)*r,y,math.sin(a)*r) for a in np.linspace(0,6.283,n)])
     k=1-dark*.6
     p=disc(200)
-    if p: c.drawPath(p,P(C(52*k,52*k,54*k)))
+    if p: c.drawPath(p,P(C(GC[0]*k,GC[1]*k,GC[2]*k)))
     p=disc(14)
-    if p: c.drawPath(p,P(C(58*k,58*k,60*k),blur=60))
+    if p: c.drawPath(p,P(C(GC[0]*k*1.1,GC[1]*k*1.1,GC[2]*k*1.1),blur=60))
     for x,z,sz,a in m.PEB[:60]:
         q=cam.pr(V(x,0,z))
         if q and q[2]<30:
