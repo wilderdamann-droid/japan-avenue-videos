@@ -1,2 +1,3 @@
 # date | seed | powers | winner | title | video id
 2026-12-17 | 48213 | meteor sliced by giant blade, chain trap, teleport rush, shadow clones, flying slash waves, final beam clash | teal | Gold Katana Cuts a Meteor, Teal Wins the Beam Clash | joDVcvDuJLs
+2026-12-18 | 60809 | portal punches, lightning storm, black hole cut in half, meteor sliced by giant blade, chain trap, final beam clash | gold | Teal Katana vs Gold: Black Hole, Meteor, Who Survives? | MMJrRAE1Cj0
