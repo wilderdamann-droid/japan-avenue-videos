@@ -1,4 +1,5 @@
 import os
+os.environ.setdefault('NEWLOOK','1'); os.environ.setdefault('NEWCOL','1')
 #!/usr/bin/env python3
 """Random vertical stick fight. usage: gen.py SEED [preview]   -> fight_SEED.mp4 + check.png + info.json"""
 import math,random,sys,json,subprocess,wave,os,numpy as np,skia
@@ -282,7 +283,7 @@ def intro():
     return dict(name="intro",dur=.9,fx=lambda *x:None,A=[a(.6,-3.5,0,'sheath'),a(.9,-3.5,0,'ready')],B=[b(.45,3.5,0,'stand'),b(.7,3.5,0,'power')],blade=[],sheath=[(0,.7)],hits=[],cracks=[],slashes=[],fast=[],
       shots=[(0,.45,push((0,1.2,13),(0,1.2,11),(0,1.2,0),1100)),(.45,.9,lambda u,t:(V(2.2,1.6,2.4),V(3.5,1.3,0),lerp(1000,1300,snap(u)),-.1))])
 # ---------------- build timeline
-chosen=RNG.sample([q for q in MODS if not(os.environ.get('NEWLOOK') and q is mod_swordrain)],5); fin=finish_blast if os.environ.get('NEWLOOK') else RNG.choice([finish_cut,finish_blast])
+chosen=RNG.sample([q for q in MODS if not(os.environ.get('NEWLOOK') and q in (mod_swordrain,mod_waves,mod_meteor))],5); fin=finish_blast if os.environ.get('NEWLOOK') else RNG.choice([finish_cut,finish_blast])
 scenes=[intro()]+[f_() for f_ in chosen]+[fin()]
 A=[a(0,-3.5,0,'sheath')]; Bk=[b(0,3.5,0,'stand')]; HITS=[]; CRACK=[]; BL=[(0,-2.6)]; SH=[]; t0=0
 for i,sc in enumerate(scenes):

@@ -7,7 +7,7 @@ Channel check: Zapier YouTube connection_id `02828847-6719-817f-b820-c164ae6a5d0
 ## Steps
 1. Read `stick/log.md`. Pick a new random SEED (not in the log).
 2. `pip install --break-system-packages -q skia-python numpy pillow`
-3. (NEWLOOK=1 NEWCOL=1 gives random arenas, thick sword-free fighters and new colour pairs: always use them.) Copy the `stick` folder outside the repo, then `NEWLOOK=1 NEWCOL=1 python3 gen.py SEED preview` (prints the powers). If the set of powers and winner matches one of the last 6 log rows, try another seed.
+3. (The new look, random arenas, thick sword-free fighters and new colour pairs, is now the default in gen.py. No sword: never call a fighter a katana fighter in titles.) Copy the `stick` folder outside the repo, then `NEWLOOK=1 NEWCOL=1 python3 gen.py SEED preview` (prints the powers). If the set of powers and winner matches one of the last 6 log rows, try another seed.
 4. `NEWLOOK=1 NEWCOL=1 python3 gen.py SEED` makes `fight_SEED.mp4`, `check.png`, `info.json` (about 1 minute).
 5. Look at check.png. If it is broken (blank, fighters missing), try one other seed. If still broken, post nothing and say why.
 
