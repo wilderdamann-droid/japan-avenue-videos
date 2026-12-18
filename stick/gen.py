@@ -15,6 +15,12 @@ PALETTES=[("white","red",(250,250,250),(255,26,8)),("white","green",(250,250,250
 NEWPAL=PALETTES[6:]
 SEED=int(sys.argv[1]); RNG=random.Random(SEED)
 AN,BN,WC,RC=RNG.choice(PALETTES[6:] if os.environ.get("NEWCOL") else PALETTES)
+if os.environ.get("CHAMP"):
+    _c={p[0]:p[2] for p in PALETTES[6:]}; _c.update({p[1]:p[3] for p in PALETTES[6:]}); _ch=os.environ["CHAMP"]
+    if _ch in _c:
+        _o=RNG.choice(sorted(k for k in _c if k!=_ch))
+        if os.environ.get("CHALL_WINS"): AN,WC,BN,RC=_ch,_c[_ch],_o,_c[_o]
+        else: AN,WC,BN,RC=_o,_c[_o],_ch,_c[_ch]
 def shade(c,f): return tuple(int(x*f) if f<=1 else int(x+(255-x)*(f-1)) for x in c)
 def orb(c,cam,p,r,col,t):
     q=cam.pr(p)
