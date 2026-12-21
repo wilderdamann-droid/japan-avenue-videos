@@ -284,12 +284,49 @@ def finish_blast():
       B=[b(.2,3.5,0,'charge'),b(.85,3.5,0,'charge'),b(1.0,3.4,0,'fire',e=snap),b(2.4,3.2,0,'fire'),b(2.9,3.2,0,'stand'),b(3.8,3.0,0,'stand')],
       blade=[(.2,3.0),(3.8,3.0)],hits=[(1.0,3,V(0,1.3,0)),(2.15,4,V(-3.5,1.3,0))],cracks=[(1.0,V(0,0,0),3),(2.15,V(-3.5,0,0),6)],slashes=[],fast=[(1.0,2.1)],flash=[(2.2,.6,1)],
       shots=[(0,.45,push((-5.4,1.2,2.6),(-5.2,1.2,2.2),(-3.4,1.2,0),1000,-.1)),(.45,.9,push((5.4,1.2,2.6),(5.2,1.2,2.2),(3.4,1.2,0),1000,.1)),(.9,1.7,push((0,1.4,13),(0,1.4,11.5),(0,1.3,0),1100)),(1.7,2.2,S((-7.5,2,4),(-.5,1.2,0),950,.08)),(2.2,2.9,push((-4,1.9,9),(-4,1.9,10),(-4.5,1.2,0),1100,.12)),(2.9,3.8,push((-1,3,16),(-1,6,22),(-1.5,.5,0),1100))])
+
+def _powerup(side):
+    ish=(side=='A'); X=-3.5 if ish else 3.5; trk=(lambda: G['A']) if ish else (lambda: G['B'])
+    COL=(255,225,90) if ish else RC
+    def fx(c,cam,lt,lv,g,f):
+        if .1<=lt<1.9:
+            J=m.skeleton(trk(),g+lt); gg=ease(min(1,(lt-.1)/1.2)); wh=(255,255,255) if lt>1.3 else COL
+            for j,kk in enumerate(('head','lh','rh','lf','rf')):
+                if kk in J: orb(c,cam,J[kk],.08+.2*gg*(1+.3*math.sin(lt*40+j)),wh if j%2 else COL,lt)
+            for i in range(14):
+                ra=random.Random(i*13); an=ra.uniform(0,6.283); r=ra.uniform(.5,1.6)
+                orb(c,cam,V(X+math.cos(an+lt*3)*r,(lt*3.2+ra.uniform(0,4))%4.2,math.sin(an+lt*3)*r),.05+.04*gg,COL,lt)
+            for j in range(4):
+                ra=random.Random(f*5+j); an=ra.uniform(0,6.283)
+                bolt(c,cam,V(X+math.cos(an)*1.2,0,math.sin(an)*1.2),V(X+math.cos(an)*.6,3.5+ra.uniform(0,2),math.sin(an)*.6),f*7+j,COL,.05*gg+.02,.25)
+        if 1.3<=lt<1.75:
+            rr_=(lt-1.3)/.45
+            for ring in range(3):
+                R=.8+rr_*(7+ring*2)
+                pts=[V(X+math.cos(i/30*6.283)*R,.15+ring*.05,math.sin(i/30*6.283)*R) for i in range(31)]
+                for p0,p1 in zip(pts,pts[1:]): bolt(c,cam,p0,p1,i+ring,COL,.12*(1-rr_)+.02,0)
+    pose='charge' if ish else 'power'
+    mine=[(.2,X,0,'ready' if ish else 'guard'),(.5,X,0,pose),(1.3,X,0,pose),(1.45,X,0,'fire' if ish else 'power'),(1.95,X,0,'ready' if ish else 'guard')]
+    mk=a if ish else b
+    other=[(.2,-X,0,'guard' if ish else 'ready'),(1.9,-X,0,'block' if ish else 'ready')]
+    mk2=b if ish else a
+    ex=-1 if ish else 1
+    return dict(name=("hero power-up" if ish else "rival power-up"),dur=2.2,fx=fx,dark=(.1,1.8),
+      A=[mk(*q) if ish else mk2(*q) for q in (mine if ish else other)],
+      B=[mk2(*q) if ish else mk(*q) for q in (other if ish else mine)],
+      blade=[],hits=[],cracks=[(.4,V(X,0,0),3),(1.3,V(X,0,0),9)],slashes=[],fast=[],flash=[(1.35,.4,1)],
+      shots=[(0,.9,push((X+ex*2.4,.4,3.2),(X+ex*1.2,.8,2.4),(X,1.3,0),1000,-.12*ex)),(.9,1.4,S((X+ex*1.2,2.3,4.2),(X,1.6,0),1150,.1*ex)),(1.4,2.2,lambda u,t:(V(lerp(X,X*.4,u),2.5,lerp(13,16,u)),V(0,1.5,0),1000,0))])
+def mod_powerup_a(): return _powerup('A')
+def mod_powerup_b(): return _powerup('B')
 MODS=[mod_fists,mod_waves,mod_portals,mod_blackhole,mod_chains,mod_giant,mod_swordrain,mod_clones,mod_spikes,mod_lightning,mod_meteor,mod_rush]
 def intro():
     return dict(name="intro",dur=.9,fx=lambda *x:None,A=[a(.6,-3.5,0,'sheath'),a(.9,-3.5,0,'ready')],B=[b(.45,3.5,0,'stand'),b(.7,3.5,0,'power')],blade=[],sheath=[(0,.7)],hits=[],cracks=[],slashes=[],fast=[],
       shots=[(0,.45,push((0,1.2,13),(0,1.2,11),(0,1.2,0),1100)),(.45,.9,lambda u,t:(V(2.2,1.6,2.4),V(3.5,1.3,0),lerp(1000,1300,snap(u)),-.1))])
 # ---------------- build timeline
 chosen=RNG.sample([q for q in MODS if not(os.environ.get('NEWLOOK') and q in (mod_swordrain,mod_waves,mod_meteor))],5); fin=finish_blast if os.environ.get('NEWLOOK') else RNG.choice([finish_cut,finish_blast])
+if os.environ.get("MAXMODE"):
+    _pool=[q for q in MODS if q not in (mod_swordrain,mod_waves,mod_meteor)]; RNG.shuffle(_pool)
+    _pool.insert(3,mod_powerup_a); _pool.insert(7,mod_powerup_b); chosen=_pool
 scenes=[intro()]+[f_() for f_ in chosen]+[fin()]
 A=[a(0,-3.5,0,'sheath')]; Bk=[b(0,3.5,0,'stand')]; HITS=[]; CRACK=[]; BL=[(0,-2.6)]; SH=[]; t0=0
 for i,sc in enumerate(scenes):
