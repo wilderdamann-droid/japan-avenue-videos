@@ -1,95 +1,92 @@
-"""Example story (omiyage). Keep the structure, write NEW scenes and lines for each topic.
+"""Example anime story ("In this town"). Keep the structure, write NEW sets, scenes and lines every time.
 Run from a work folder: PYTHONPATH=<repo>/maker python3 story3d.py [--stills]"""
-import sys,math
+import sys,math,random
 from anime3d import *
-G1=coworker((86,186,120),(120,70,52)); G2=coworker((150,108,214),(236,190,80),(160,90,200),"spike")
-G3=coworker((78,140,222),(40,36,52),(60,140,200)); G4=coworker((232,96,110),(188,86,50),(90,150,90))
-DAY=((150,200,255),(255,224,214))
-def office(sc,t):
-    sc.box((0,-.1,-1),(16,.2,14),(188,150,122),id=0)
-    sc.box((0,3.5,-4),(16,7,.2),(232,228,244),id=0)
-    for x in (-3.4,-1.1,1.2,3.5):
-        sc.box((x,3.5,-3.86),(1.8,2.1,.06),(250,250,255)); sc.box((x,3.5,-3.80),(1.62,1.92,.06),(150,208,250),unlit=True)
-        sc.box((x,3.5,-3.75),(.07,1.92,.04),(250,250,255))
-    for x in (-3.0,3.0):
-        sc.box((x,.85,-2.4),(2.0,.12,1.0),(214,170,128)); sc.box((x,.4,-2.4),(1.8,.8,.8),(150,116,104))
-        sc.box((x,1.3,-2.6),(.9,.6,.08),(52,56,82)); sc.box((x,1.3,-2.55),(.78,.48,.04),(130,220,240),unlit=True)
-def gift(sc,p,col,w=.55,h=.32):
-    p=np.array(p,float); i=sc.new_id()
-    sc.box(p,(w,h,.34),col,id=i); sc.box(p,(w*.16,h+.02,.36),(255,252,240),id=i); sc.box(p+(0,0,.175),(w+.02,h*.14,.02),(255,252,240),id=i)
-def hook(sc,cast,t,u,talk):
-    office(sc,t)
-    cast.draw(sc,KEN,(-.75,0,0),t,"wow" if u>.4 else "happy",ry=.3,arms="hold",talk=talk)
-    gift(sc,(-.55,1.16,.62),(70,104,210))
-    cast.draw(sc,BOSS,(.85,0,-.1),t,"smug",ry=-.35,arms="cross",size=1.06)
-    a=lerp(.55,-.15,ease(u))
+HARU=dict(skin=SKIN,hair=(36,40,62),shirt=(196,52,70),pants=(40,46,70),eye=(235,160,40),style="spike")
+MIO=coworker((70,90,150),(214,222,240),(150,90,220),"bob")
+OLD=dict(skin=(232,190,160),hair=(190,190,200),shirt=(84,96,84),pants=(50,50,60),eye=(110,90,70),style="bald")
+NIGHT=((14,12,40),(72,52,110)); DUSK=((92,66,140),(255,150,110)); RED=((44,4,22),(168,30,50)); MORN=((140,200,255),(255,230,200))
+def town(sc,t,lit=True,night=True):
+    sc.tint=(.62,.64,.95) if night else (1,1,1)
+    sc.box((0,-.1,-6),(30,.2,30),(96,92,112),id=0)
+    r=random.Random(5)
+    for side in (-1,1):
+        for i in range(6):
+            z=1.5-i*3.1; h=r.uniform(2.6,4.6); x=side*r.uniform(3.6,4.1)
+            sc.box((x,h/2,z),(2.2,h,2.7),r.choice([(150,120,130),(110,120,150),(160,136,110)]))
+            sc.box((x,h+.12,z),(2.5,.24,3.0),(56,48,70))
+            for y in np.arange(1.0,h-.4,1.1):
+                for dz in (-.65,.65):
+                    on=lit and r.random()<.55
+                    sc.box((x-side*1.12,y,z+dz),(.05,.6,.7),(255,206,110) if on else (44,40,66),unlit=on)
+    for x,z in ((-2.3,-1.5),(2.3,-7)):
+        sc.add(tube((x,0,z),(x,3.3,z),.07,.06),(50,46,66)); sc.ball((x,3.4,z),.2,(255,236,170),unlit=True)
+def moon(sc,p,r_): sc.ball(p,r_,(245,240,205),unlit=True,id=0)
+def stars(sc):
+    r=random.Random(9)
+    for _ in range(90): sc.add(sphere(6,4),(255,250,230),pos=(r.uniform(-22,22),r.uniform(3,28),-26),scale=r.uniform(.03,.09),unlit=True,id=0)
+def giant_eye(sc,c,r_,t,open_=1):
+    x,y,z=c; look=math.sin(t*1.3)*.08*r_
+    sc.add(sphere(48,24),(250,236,220),pos=(x,y,z),scale=(r_*1.7,r_*open_,r_*.3),unlit=True,id=800)
+    sc.add(sphere(32,20),(232,40,52),pos=(x+look,y,z+r_*.3),scale=(r_*.62,r_*.62*open_,r_*.12),unlit=True,id=801)
+    sc.add(sphere(24,16),(24,6,16),pos=(x+look,y,z+r_*.42),scale=(r_*.16,r_*.5*open_,r_*.08),unlit=True,id=802)
+    sc.ball((x+look-r_*.22,y+r_*.24*open_,z+r_*.52),r_*.09,(255,255,255),unlit=True,id=803)
+def rule(sc,cast,t,u,talk):
+    town(sc,t); stars(sc); moon(sc,(-4.2,8.6,-18),1.2)
+    cast.draw(sc,HARU,(0,0,-1.2),t,"ok",talk=False)
     def over(c):
-        stamp(c,"OMIYAGE",230,u*2.5-.6)
-        if u>.45: stamp(c,"MY GIFT?",400,(u-.45)*2,C_(36,28,70),84,5)
-    return (math.sin(a)*7.9,2.7,math.cos(a)*7.9),(0,2.15,0),40,DAY,over
-def apology(sc,cast,t,u,talk):
-    for k in range(14):
-        a=k*math.tau/14+t*.3; sc.add(cone((0,1.9,-3),(math.cos(a)*9,1.9+math.sin(a)*9,-3),.75),(255,168,196),unlit=True,id=0)
-    sc.box((0,-.1,0),(10,.2,8),(214,80,128),id=0)
-    bow=math.sin(u*9)*.06
-    cast.draw(sc,KEN,(0,0,0),t,"sweat",arms="hold",talk=talk,tilt=bow)
-    gift(sc,(0,1.16,.62),(255,192,60))
+        stamp(c,"IN THIS TOWN",250,u*3,C_(36,20,66),96,-3)
+        if u>.45: banner(c,"DON'T LOOK UP",440,C_(230,35,60),C_(255,255,255),70)
+    return (lerp(1.6,0,ease(u)),lerp(6.5,2.6,ease(u)),lerp(10,7.4,u)),(0,lerp(4.2,2.2,ease(u)),-2),46,NIGHT,over
+def shut(sc,cast,t,u,talk):
+    town(sc,t,lit=u<.55)
+    for ch,x,z,ry in ((OLD,-1.0,0,.5),(MIO,.9,-.6,-.4)): cast.draw(sc,ch,(x,0,z),t,"sad",ry=ry,tilt=.22*ease(u*2)*(1 if x<0 else -1))
+    for d in (-.14,.14): sc.ball((-.1+d,.55,1.4),.07,(255,214,60),unlit=True)       # cat
+    sc.ball((-.1,.42,1.28),.27,(38,34,52)); sc.ball((-.1,.2,1.2),.3,(38,34,52))
+    for d in (-1,1): sc.add(cone((-.1+d*.17,.6,1.28),(-.1+d*.24,.9,1.28),.1),(38,34,52))
+    def over(c): banner(c,"11:59 PM",300,C_(20,16,40),C_(255,90,90),80)
+    return (lerp(-1.2,.6,u),2.4,7.8),(0,1.8,0),42,NIGHT,over
+def newkid(sc,cast,t,u,talk):
+    town(sc,t,night=False); sc.tint=(1,.84,.8)
+    cast.draw(sc,HARU,(-.7,0,.3),t,"smug",ry=.35,arms="cross",talk=talk)
+    cast.draw(sc,MIO,(.8,0,0),t,"mad" if u>.5 else "sweat",ry=-.45)
+    def over(c): banner(c,"HARU, NEW IN TOWN",300)
+    a=lerp(-.25,.2,ease(u))
+    return (math.sin(a)*7.6,2.6,math.cos(a)*7.6),(0,2.05,0),40,DUSK,over
+def voice(sc,cast,t,u,talk):
+    town(sc,t,lit=False)
+    cast.draw(sc,HARU,(0,0,0),t,"wow" if u>.35 else "sweat",talk=False)
     def over(c):
-        banner(c,"SOCIAL OBLIGATION",250)
-        if u>.45: banner(c,"= SORRY I WAS GONE",410,C_(255,222,40))
-    return (lerp(-1.6,1.0,ease(u)),2.2,lerp(6.8,5.6,u)),(0,1.75,0),40,((255,110,150),(255,190,200)),over
-def airport(sc,cast,t,u,talk):
-    sc.box((0,-.1,-1),(16,.2,14),(206,208,222),id=0)
-    sc.box((0,3.5,-4.4),(16,7,.2),(168,214,250),id=0)
-    cols=[(230,70,90),(255,190,60),(90,190,120),(150,110,230),(255,140,60)]
-    for r_ in range(3):
-        sc.box((0,.8+r_*1.05,-3.2),(9,.1,.8),(130,100,92))
-        for i in range(9): gift(sc,(-3.6+i*.9,1.1+r_*1.05,-3.1),cols[(i+r_*2)%5],.62,.46)
-    x=lerp(2.6,-.1,ease(u*1.5))
-    cast.draw(sc,KEN,(x,0,0),t,"wow",ry=-.25,arms="hold",talk=talk)
-    for i in range(int(1+u*4.99)): gift(sc,(x-.12,1.18+i*.27,.66),cols[i%5],.66,.24)
-    def over(c): banner(c,"VACATION: OVER",300)
-    return (lerp(1.8,-1.2,ease(u)),2.7,7.4),(0,1.7,-.3),42,DAY,over
-def one_each(sc,cast,t,u,talk):
-    office(sc,t)
-    for i,(ch,x,z) in enumerate([(G1,-1.55,-.5),(G2,-.5,-1.0),(G3,.55,-1.0),(G4,1.6,-.5)]):
-        got=u*4-i*.6>1
-        cast.draw(sc,ch,(x,0,z),t,"happy" if got else "ok",arms="hold" if got else "down",ry=-x*.15,size=.86)
-        if got: gift(sc,(x*.93,.98,z+.52),(255,196,60),.3,.2)
-    sc.box((0,.5,.7),(3.4,.12,.8),(214,170,128))
-    for i in range(6): gift(sc,(-1.25+i*.5,.7,.75),(255,196,60),.3,.2)
-    def over(c): banner(c,"ONE PIECE EACH",300); text(c,"(small, wrapped, easy to share)",540,440,46,C_(60,44,80),out=0)
-    a=lerp(-.35,.35,ease(u))
-    return (math.sin(a)*8.6,3.7,math.cos(a)*8.6),(0,1.25,-.2),40,DAY,over
-def local(sc,cast,t,u,talk):
-    sc.box((0,-.1,-2),(20,.2,18),(150,200,128),id=0)
-    for j,y in enumerate((.9,2.0,3.1,4.2)):                      # pagoda
-        sc.box((2.0,y,-5),(2.2-j*.3,.9,1.6-j*.2),(190,66,58)); sc.box((2.0,y+.55,-5),(3.2-j*.4,.18,2.4-j*.3),(58,66,90))
-    for x,z in ((-3,-3.6),(-4.6,-5.5),(4.6,-3.2)):
-        sc.add(tube((x,0,z),(x,1.8,z),.2,.14),(120,86,70))
-        for dx,dy,r_ in ((0,2.4,.85),(-.7,2.0,.55),(.7,2.05,.6),(.1,3.0,.5)): sc.ball((x+dx,dy,z),r_,(255,176,204),id=900+int(x))
-    for k in range(40):
-        sc.add(sphere(8,6),(255,190,214),pos=(((k*1.37+t*.5)%7)-3.5,4.6-((k*.73+t*.7)%4.6),((k*.91)%3)-1.2),scale=(.05,.025,.04),unlit=True,id=0)
-    cast.draw(sc,KEN,(-.2,0,0),t,"happy",ry=.2,arms="hold",talk=talk)
-    gift(sc,(-.06,1.18,.66),(255,190,60),.7,.4)
-    def over(c): banner(c,"LOCAL SPECIALTY",300); banner(c,"FROM WHERE YOU WENT",440,C_(255,222,40),size=52)
-    return (lerp(1.4,-.6,ease(u)),lerp(1.6,2.5,u),lerp(6.4,7.4,u)),(0,1.8,-.4),42,((120,190,255),(230,242,255)),over
+        banner(c,"12:01 AM",260,C_(20,16,40),C_(255,90,90),80)
+        for k in range(3):
+            if u>.3+k*.18: text(c,"HARU...",540+(-190,210,-40)[k]+math.sin(t*9+k)*8,(430,540,660)[k],70+k*26,C_(255,120,130))
+    return (.3,lerp(2.4,1.4,u),lerp(7,4.6,ease(u))),(0,lerp(2.3,2.9,u),0),40,NIGHT,over
+def looked(sc,cast,t,u,talk):
+    town(sc,t,lit=False); sc.tint=(.9,.34,.42); stars(sc)
+    giant_eye(sc,(0,11,-17),3.0,t,max(.06,ease((u-.25)*3)))
+    cast.draw(sc,HARU,(0,0,-.5),t,"wow",arms="down",talk=talk)
+    def over(c):
+        if u>.55: stamp(c,"HE LOOKED",300,(u-.55)*3)
+    return (0,lerp(1.6,1.2,u),lerp(9,8,u)),(0,lerp(3.0,6.0,ease(u*1.6)),-4),58,RED,over
+def smile(sc,cast,t,u,talk):
+    town(sc,t,lit=False,night=False)
+    for ch,x,z in ((OLD,-1.3,-.7),(MIO,0,-1.4),(OLD,1.3,-.7),(HARU,0,.9)):
+        cast.draw(sc,ch,(x,0,z),t,"sweat" if ch is HARU else "happy",ry=-x*.2)
+    def over(c): banner(c,"NEXT MORNING",300)
+    return (lerp(.9,-.9,u),3.0,lerp(9.6,7.8,ease(u))),(0,1.9,0),40,MORN,over
 def ask(sc,cast,t,u,talk):
-    office(sc,t)
-    cast.draw(sc,KEN,(0,0,.4),t,"sweat",talk=talk)
-    cast.draw(sc,G1,(-1.35,0,-.6),t,"mad",ry=.5,arms="cross")
-    cast.draw(sc,BOSS,(1.4,0,-.6),t,"smug",ry=-.5,arms="point" if u>.5 else "cross")
+    town(sc,t); stars(sc); giant_eye(sc,(0,10,-17),2.4,t)
+    cast.draw(sc,HARU,(0,0,0),t,"sad",talk=talk)
     def over(c):
-        stamp(c,"AWKWARD",280,u*2-.2,C_(36,28,70))
-        a=1+.05*math.sin(t*9)
-        for x,label,col in ((290,"A: BUY",C_(56,190,104)),(790,"B: SKIP",C_(232,70,82))):
-            c.save();c.translate(x,480);c.scale(a,a);rr(c,-200,-72,400,144,72,col);text(c,label,0,24,66,out=0);c.restore()
-    return (0,2.5,lerp(8.8,7.6,ease(u))),(0,1.6,0),40,DAY,over
-SCENES=[(hook,"You take a few days off in Japan. Now you owe your whole office a gift."),
-(apology,"It's called omiyage. Bringing it back is a social obligation, almost an apology for being gone."),
-(airport,"So your vacation ends in an airport, buying snacks for everyone."),
-(one_each,"They come in small separate pieces, so each coworker can just take one."),
-(local,"And it should be a specialty from the place you visited."),
-(ask,"Skip it, and it gets awkward. Would you buy gifts, or skip it?")]
+        for x,label,col in ((290,"A: LOOK",C_(232,70,82)),(790,"B: NEVER",C_(56,150,190))):
+            c.save();c.translate(x,330);z=1+.05*math.sin(t*9);c.scale(z,z);rr(c,-210,-72,420,144,72,col);text(c,label,0,24,62,out=0);c.restore()
+    return (0,1.9,lerp(9,8,ease(u))),(0,3.4,-2),52,NIGHT,over
+SCENES=[(rule,"In this town, nobody is allowed to look up after midnight."),
+(shut,"Every light goes out. Every head goes down. Even the cats."),
+(newkid,"Haru just moved here. He thought it was a joke."),
+(voice,"At twelve oh one, he heard his own name. From the sky."),
+(looked,"So he looked. And something looked back."),
+(smile,"The next morning, everyone smiled at him. Because now it isn't looking for them."),
+(ask,"Tonight, it's calling your name. Do you look up?")]
 if __name__=="__main__":
-    film(SCENES,sid=9,say={"omiyage":"oh-mee-yah-gay"},stills="--stills" in sys.argv)
+    film(SCENES,sid=5,stills="--stills" in sys.argv)

@@ -45,6 +45,7 @@ def cone(base,tip,r,n=9):
     ph=np.linspace(0,2*math.pi,n+1); ring=np.outer(np.cos(ph),a)+np.outer(np.sin(ph),b)
     P_=np.stack([base+ring*r,np.repeat(tip[None],n+1,0)]); return _grid(P_,np.stack([ring,ring]))
 class Scene:
+    tint=(1,1,1)              # colour of the light, e.g. (.5,.55,.85) for night. Unlit things glow.
     def __init__(s): s.T=[];s.N=[];s.C=[];s.M=[];s.UV=[];s.nid=1
     def new_id(s): s.nid+=1; return s.nid
     def add(s,mesh,col,pos=(0,0,0),scale=(1,1,1),R_=None,id=None,unlit=False,tex=-1,uv=None):
@@ -54,7 +55,7 @@ class Scene:
         T=T+np.array(pos,float)
         if id is None: id=s.new_id()
         n=len(T); s.T.append(T);s.N.append(N)
-        s.C.append(np.tile(np.array(col,np.uint8),(n,1))); s.M.append(np.tile(np.array([id,int(unlit),tex],np.int32),(n,1)))
+        s.C.append(np.tile((np.array(col)*(1 if unlit else np.array(s.tint))).clip(0,255).astype(np.uint8),(n,1))); s.M.append(np.tile(np.array([id,int(unlit),tex],np.int32),(n,1)))
         s.UV.append(uv if uv is not None else np.zeros((n,3,2)))
     def box(s,c,size,col,ry=0,id=None,unlit=False):
         hx,hy,hz=np.array(size,float)/2; faces=[]
@@ -142,12 +143,12 @@ class Cast:
         if k not in s.key: s.key[k]=len(s.tex); s.tex.append(face_tex(face,eye,brow,talk))
         return s.key[k]
     def atlas(s): return np.ascontiguousarray(np.stack(s.tex)) if s.tex else np.zeros((1,512,512,4),np.uint8)
-    def draw(s,sc,ch,pos,t=0,face="ok",ry=0,arms="down",talk=False,tilt=0,size=1.0):
+    def draw(s,sc,ch,pos,t=0,face="ok",ry=0,arms="down",talk=False,tilt=0,size=1.0,tall=1.32):
         """pos = feet on the floor. arms: down, up, hold, cross, point, wave. ry turns the body, tilt leans the head."""
         M=rot(0,ry,0); o=np.array(pos,float); S=size; bob=math.sin(t*3+pos[0])*.015
         P3=lambda p: o+M@(np.array(p,float)*S)
         def put(mesh,col,**k):
-            T,N=mesh; sc.add((T*S@M.T+o,N@M.T),col,**k)
+            T,N=mesh; sc.add((T*[S,S*tall,S]@M.T+o,N@M.T),col,**k)
         sc.add(sphere(20,6),(95,80,100),pos=(o[0],o[1]+.006,o[2]),scale=(.55*S,.004,.38*S),id=0,unlit=True)   # contact shadow
         legs=sc.new_id()
         for d in (-1,1):
@@ -169,7 +170,7 @@ class Cast:
             put(tube(sh,el,.125,.10),ch["shirt"],id=aid); put(tube(el,ha,.09,.072),ch["skin"],id=aid)
             put((sphere()[0]*.105+np.array(ha),sphere()[1]),ch["skin"])
         # head
-        hc=P3((0,2.30+bob,0)); hr=.55*S; Hm=M@rot(0,0,tilt+math.sin(t*1.7+pos[0])*.025)
+        hc=P3((0,(1.76+bob)*tall+.40,0)); hr=.44*S; Hm=M@rot(0,0,tilt+math.sin(t*1.7+pos[0])*.025)
         T,N=sphere(44,32); shp=T.copy()
         low=np.clip(-shp[...,1],0,1); shp[...,0]*=1-.30*low**2; shp[...,2]*=1-.14*low**2   # pointed anime chin
         u=shp[...,0]*.5/.86+.5; v=.5-(shp[...,1]+.02)*.5/.86
@@ -235,7 +236,7 @@ def caption(c,line,tt,vd):
             c.restore();return
         acc+=L
 # ---------- sound ----------
-def audio(lines,sid,say):
+def audio(lines,sid,say,mood='mystery'):
     import sherpa_onnx
     K="/tmp/models/kokoro-en-v0_19/"
     tts=sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(model=K+"model.onnx",voices=K+"voices.bin",tokens=K+"tokens.txt",data_dir=K+"espeak-ng-data"),num_threads=2)))
@@ -247,13 +248,16 @@ def audio(lines,sid,say):
     mus=np.zeros(n+R*2,np.float32);voice=np.zeros_like(mus);fx=np.zeros_like(mus);rng=np.random.default_rng(4)
     def add(b,at,x): i=int(at*R);x=x[:len(b)-i];b[i:i+len(x)]+=x.astype(np.float32)
     T=lambda d:np.arange(int(d*R))/R
-    beat=60/112;k=0
+    beat=60/(84 if mood=='mystery' else 112);k=0
     for b in np.arange(0,st[-1],beat/2):
         e=T(.3)
         if k%4==0: add(mus,b,.22*np.exp(-14*e)*np.sin(2*np.pi*(50*e+3*(1-np.exp(-30*e)))))
         if k%4==2: add(mus,b,.06*np.exp(-22*e)*rng.uniform(-1,1,len(e)))
         add(mus,b,.015*np.exp(-60*e)*rng.uniform(-1,1,len(e)))
-        f=(220,261.6,293.7,329.6,392,440)[(0,2,4,3,5,4,2,1)[k%8]];add(mus,b,.045*np.exp(-9*e)*(np.sin(2*np.pi*f*e)+.4*np.sin(4*np.pi*f*e)));k+=1
+        f=(220,261.6,293.7,329.6,392,440)[(0,2,4,3,5,4,2,1)[k%8]]
+        if mood=='mystery':
+            f=(220,261.6,329.6,311.1,220,349.2,329.6,207.7)[k%8]; d=T(beat); add(mus,b,.03*np.sin(np.pi*d/beat)*(np.sin(2*np.pi*55*d)+np.sin(2*np.pi*82.6*d)))
+        add(mus,b,.045*np.exp(-9*e)*(np.sin(2*np.pi*f*e)+.4*np.sin(4*np.pi*f*e)));k+=1
     for i,v in enumerate(vo):
         e=T(.35);w=np.convolve(rng.uniform(-1,1,len(e)),np.ones(8)/8,'same');add(fx,max(0,st[i]-.15),.22*w*np.sin(np.pi*e/.35)**2)
         add(voice,st[i]+.08,v)
@@ -263,9 +267,9 @@ def audio(lines,sid,say):
     with wave.open('a.wav','wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(R);f.writeframes((a[:n]*32000).astype(np.int16).tobytes())
     return dur,[len(v)/R for v in vo],vo
 # ---------- film ----------
-def film(scenes,sid=9,say=None,out="reel.mp4",stills=False):
+def film(scenes,sid=9,say=None,out="reel.mp4",stills=False,mood="mystery"):
     """scenes: list of (fn, narration). fn(sc,cast,c,t,u,talk) builds 3D into sc, returns (camera,target,fov,(sky_top,sky_bottom),overlay(canvas))."""
-    dur,vd,vo=audio([l for _,l in scenes],sid,say or {})
+    dur,vd,vo=audio([l for _,l in scenes],sid,say or {},mood)
     st=np.cumsum([0]+dur);N=int(round(st[-1]*FPS));cast=Cast()
     def frame(f):
         t=f/FPS;i=min(len(scenes)-1,int(np.searchsorted(st,t,side="right"))-1);tt=t-st[i];u=min(1,tt/dur[i])
