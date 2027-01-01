@@ -17,3 +17,4 @@
 2026-12-30 | 63618 | lightning storm, chain trap, portal punches, growing giant, ground spikes, final beam clash | orange | Champion Orange (5 wins) vs Gold #shorts | 3D398Y63k1M | champion=orange streak=5
 2026-12-31 | 47714 | growing giant, black hole cut in half, ground spikes, portal punches, teleport rush, final beam clash | orange | Champion Orange (6 wins) vs Pink #shorts | fvmHdn7ZBYg | champion=orange streak=6
 2026-12-31 | 15636 | chain trap, shadow clones, growing giant, giant flying fists, teleport rush, final beam clash | orange | Champion Orange (7 wins) vs Teal #shorts | LvWgD4eQj48 | champion=orange streak=7
+2027-01-01 | 52814 | lightning storm, portal punches, chain trap, teleport rush, shadow clones, final beam clash | orange | Champion Orange (8 wins) vs Violet #shorts | Tk4tWxGPD54 | champion=orange streak=8
